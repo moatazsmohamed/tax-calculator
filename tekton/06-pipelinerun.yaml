@@ -1,0 +1,25 @@
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  generateName: tax-calculator-run-
+spec:
+  pipelineRef:
+    name: tax-calculator-cicd
+  params:
+    - name: repo-url
+      value: https://github.com/moatazsmohamed/tax-calculator.git
+    - name: revision
+      value: main
+    - name: image
+      value: icr.io/my-namespace/tax-calculator:1
+    - name: ce-project
+      value: tax-calculator-project
+  workspaces:
+    - name: shared-workspace
+      volumeClaimTemplate:
+        spec:
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 1Gi

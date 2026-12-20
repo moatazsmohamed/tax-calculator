@@ -1,0 +1,36 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: deploy-code-engine
+spec:
+  description: Deploys the Tax Calculator image to IBM Cloud Code Engine.
+  params:
+    - name: image
+      type: string
+      description: Image that has just been pushed to IBM Cloud Container Registry.
+    - name: app-name
+      type: string
+      default: tax-calculator
+    - name: project
+      type: string
+      description: Code Engine project name.
+    - name: region
+      type: string
+      default: us-south
+  steps:
+    - name: deploy
+      image: icr.io/ibm/ibmcloud-cli:latest
+      env:
+        - name: IBMCLOUD_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: ibmcloud-api-key
+              key: api-key
+      script: |
+        #!/usr/bin/env bash
+        set -e
+        ibmcloud login --apikey "$IBMCLOUD_API_KEY" -r "$(params.region)"
+        ibmcloud ce project select --name "$(params.project)"
+        ibmcloud ce application create --name "$(params.app-name)" --image "$(params.image)" --port 80 || \
+          ibmcloud ce application update --name "$(params.app-name)" --image "$(params.image)"
+        ibmcloud ce application get --name "$(params.app-name)"

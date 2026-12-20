@@ -1,0 +1,67 @@
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: tax-calculator-cicd
+spec:
+  description: >-
+    Clone, test, build and deploy the Tax Calculator. The deployment only happens
+    when all the Jasmine unit tests pass.
+  params:
+    - name: repo-url
+      type: string
+      description: Public Git repository URL of the Tax Calculator.
+    - name: revision
+      type: string
+      default: main
+    - name: image
+      type: string
+      description: Target image, for example icr.io/my-namespace/tax-calculator:1
+    - name: ce-project
+      type: string
+      description: IBM Cloud Code Engine project name.
+  workspaces:
+    - name: shared-workspace
+  tasks:
+    - name: clone
+      taskRef:
+        name: git-clone
+      params:
+        - name: repo-url
+          value: $(params.repo-url)
+        - name: revision
+          value: $(params.revision)
+      workspaces:
+        - name: output
+          workspace: shared-workspace
+
+    - name: unit-tests
+      runAfter:
+        - clone
+      taskRef:
+        name: npm-test
+      workspaces:
+        - name: source
+          workspace: shared-workspace
+
+    - name: build-image
+      runAfter:
+        - unit-tests
+      taskRef:
+        name: build-push-image
+      params:
+        - name: image
+          value: $(params.image)
+      workspaces:
+        - name: source
+          workspace: shared-workspace
+
+    - name: deploy
+      runAfter:
+        - build-image
+      taskRef:
+        name: deploy-code-engine
+      params:
+        - name: image
+          value: $(params.image)
+        - name: project
+          value: $(params.ce-project)

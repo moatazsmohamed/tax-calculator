@@ -1,0 +1,36 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: build-push-image
+spec:
+  description: Builds the Tax Calculator Docker image and pushes it to IBM Cloud Container Registry.
+  params:
+    - name: image
+      type: string
+      description: Full image reference, for example icr.io/my-namespace/tax-calculator:1
+    - name: dockerfile
+      type: string
+      default: Dockerfile
+  workspaces:
+    - name: source
+      description: Workspace that contains the cloned repository.
+  volumes:
+    - name: docker-config
+      secret:
+        secretName: icr-dockerconfig
+  steps:
+    - name: build-and-push
+      image: gcr.io/kaniko-project/executor:v1.23.2-debug
+      env:
+        - name: DOCKER_CONFIG
+          value: /kaniko/.docker
+      volumeMounts:
+        - name: docker-config
+          mountPath: /kaniko/.docker
+      command:
+        - /kaniko/executor
+      args:
+        - --dockerfile=$(params.dockerfile)
+        - --context=$(workspaces.source.path)
+        - --destination=$(params.image)
+        - --verbosity=info

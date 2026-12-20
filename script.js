@@ -12,9 +12,17 @@ $(document).ready(function () {
         $("#range-s").val($("#valBox").val())
     })
     $(".calculate").click(function () {
-        $(".tax-table").css("display", "block")
         var taxable_income = Number($("#valBox").val());
 
+        // Guard against empty, negative or non numeric values to avoid NaN results
+        if (!taxable_income || taxable_income <= 0) {
+            $(".tax-table").css("display", "none")
+            $("#tax-perc").text("0");
+            $("#final-amount").text("0");
+            return;
+        }
+
+        $(".tax-table").css("display", "block")
         var tax = calculateTax(taxable_income);
 
         $("#tax-perc").text((tax * 100 / taxable_income).toFixed(2));
