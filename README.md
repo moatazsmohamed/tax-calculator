@@ -1,3 +1,20 @@
+<!-- project-profile-20261227 -->
+# Tax Calculator · Cloud Native / DevOps Lab
+
+**A small web application with a complete learning pipeline.**
+
+IBM Full-Stack JavaScript coursework demonstrating a static calculator UI, JavaScript calculation logic, browser-level tests, container packaging and pipeline configuration. The existing light blue interface is deliberately utilitarian.
+
+| Web layer | Delivery lab |
+| --- | --- |
+| HTML, Bootstrap, jQuery, JavaScript | Jasmine, Docker/nginx, Tekton |
+
+[Existing UI capture](docs/tax-calculator-screenshot.png) · [Calculation logic](taxCalculator.js) · [Tests](spec/) · [Pipeline templates](tekton/) · [Container definition](Dockerfile)
+
+Educational exercise only; no claim of current tax-law accuracy or active IBM Cloud deployment.
+
+---
+
 # Tax Calculator - Cloud Native / DevOps final project
 
 Tax Calculator web application for the IBM Full-Stack JavaScript Developer certificate
