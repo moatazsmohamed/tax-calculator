@@ -76,3 +76,7 @@ The epic and user stories for this project are in `docs/part-a-epic-and-stories.
 ## License
 
 Apache-2.0 (see `LICENSE`).
+
+## Verification and limitations
+
+Run the existing Jasmine suite and check values at tax-bracket boundaries, then preview the page locally. The calculator is a course exercise, not current tax advice; its sample brackets must be verified independently before calculating any real obligations. No cloud deployment is needed for local verification.
